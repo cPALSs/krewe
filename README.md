@@ -39,7 +39,7 @@ Push to `main` deploys via `.github/workflows/deploy-pages.yml`.
 |------|----------------|
 | `data/site.json` | Brand, **hero.slides** (optional `type: "video"`), **story** chapters, event, officer pitch, **portal**, timeline, tribes, **joining.groups**, **wishlist**, transit, mailto templates |
 | `data/history.json` | `years[]` → entries (YouTube / up to 4 stills / links) |
-| `data/media/golden-harvest-2026.json` | Media archive list (`src`, `thumb`, `alt`) |
+| `data/media/golden-harvest-2026.json` | Media archive list (`src`/`thumb`/`alt`, or `type: "youtube"` + `youtubeId`) |
 | `data/participants.json` | Champion seats (up to **3** filled rows per tribe) |
 | `assets/` · `assets/golden-harvest-2026/` | Home carousel, history stills, GH 2026 gallery |
 

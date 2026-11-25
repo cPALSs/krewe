@@ -2561,8 +2561,58 @@ body[data-page="home"] .hero-line {
   background: #000;
 }
 
+.photo-lightbox-youtube {
+  position: relative;
+  display: block;
+  width: min(96vw, 1400px, calc(92vh * 16 / 9));
+  width: min(96vw, 1400px, calc(92dvh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+  color: inherit;
+  text-decoration: none;
+}
+
+.photo-lightbox-youtube-poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.photo-lightbox-youtube-cta {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 0.7rem 1.15rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #0b0b0b;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+.photo-lightbox-youtube:hover .photo-lightbox-youtube-cta,
+.photo-lightbox-youtube:focus-visible .photo-lightbox-youtube-cta {
+  background: #f2f2f2;
+}
+
+.photo-lightbox-youtube:focus-visible {
+  outline: 2px solid var(--gold, #c9a227);
+  outline-offset: 3px;
+}
+
 .photo-lightbox-image[hidden],
-.photo-lightbox-video[hidden] {
+.photo-lightbox-video[hidden],
+.photo-lightbox-youtube[hidden] {
   display: none !important;
 }
 
