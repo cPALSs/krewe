@@ -99,16 +99,8 @@
     "heroAlt": "Little Saigon Krewe marching Golden Harvest with the VACOS banner and heritage flags on Capitol Mall",
     "sponsorName": "Duc Huong Sandwiches",
     "listLabel": "Parade photos and video",
-    "lightboxLabel": "Parade photo",
-    "lightboxVideoLabel": "Parade video",
-    "close": "Close",
-    "prevPhoto": "Previous photo",
-    "nextPhoto": "Next photo",
-    "prevItem": "Previous",
-    "nextItem": "Next",
     "openPhoto": "Open photo {n}",
     "openVideo": "Open parade video",
-    "watchOnYoutube": "Watch on YouTube",
     "orgsTitle": "Who marched"
   },
   "mediaHub": {
@@ -140,12 +132,6 @@
       },
       "heroAlt": "Language school banner and pageant sashes in the Elk Grove Lunar New Year parade",
       "listLabel": "Parade photos",
-      "lightboxLabel": "Parade photo",
-      "close": "Close",
-      "prevPhoto": "Previous photo",
-      "nextPhoto": "Next photo",
-      "prevItem": "Previous",
-      "nextItem": "Next",
       "openPhoto": "Open photo {n}"
     }
   },

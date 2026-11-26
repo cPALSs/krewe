@@ -737,211 +737,34 @@
     grid.setAttribute("aria-label", copy.listLabel || "Parade photos and video");
     grid.innerHTML = items
       .map((item, index) => {
+        const ytId = galleryYoutubeId(item);
         const video = isGalleryVideo(item);
         const thumb = escapeHtml(galleryThumbSrc(item));
         const videoClass = video ? " photo-gallery-item--video" : "";
         const play = video
           ? `<span class="photo-gallery-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>`
           : "";
+        let mediaAttrs = "";
+        if (ytId) {
+          mediaAttrs = ` data-ls-lightbox-youtube="${escapeHtml(ytId)}"`;
+        } else if (video) {
+          mediaAttrs = ` data-ls-lightbox-video="${escapeHtml(item.src || "")}"`;
+          if (item.poster) {
+            mediaAttrs += ` data-ls-lightbox-poster="${escapeHtml(item.poster)}"`;
+          }
+        } else {
+          mediaAttrs = ` data-ls-lightbox-src="${escapeHtml(item.src || "")}"`;
+        }
+        const altAttr = item.alt || item.title
+          ? ` data-ls-lightbox-alt="${escapeHtml(item.alt || item.title)}"`
+          : "";
         return `
-      <button type="button" class="photo-gallery-item${videoClass}" role="listitem" data-gallery-index="${index}" aria-label="${escapeHtml(galleryItemLabel(item, index))}">
+      <button type="button" class="photo-gallery-item${videoClass}" role="listitem" data-ls-lightbox data-ls-lightbox-group="parade-gallery"${mediaAttrs}${altAttr} aria-label="${escapeHtml(galleryItemLabel(item, index))}">
         <img src="${thumb}" alt="" loading="lazy" />
         ${play}
       </button>`;
       })
       .join("");
-    initPhotoGalleryLightbox(items, grid);
-  }
-
-  function pauseGalleryLightboxVideo(dialog) {
-    const video = dialog?.querySelector(".photo-lightbox-video");
-    if (video) {
-      video.pause();
-      video.removeAttribute("src");
-      video.removeAttribute("poster");
-      video.load();
-      video.hidden = true;
-    }
-    clearGalleryLightboxYoutube(dialog);
-  }
-
-  function galleryWatchOnYoutubeLabel() {
-    const v = t("gallery.watchOnYoutube");
-    return typeof v === "string" && v !== "gallery.watchOnYoutube" ? v : "Watch on YouTube";
-  }
-
-  function clearGalleryLightboxYoutube(dialog) {
-    const wrap = dialog?.querySelector(".photo-lightbox-youtube");
-    const poster = wrap?.querySelector(".photo-lightbox-youtube-poster");
-    const cta = wrap?.querySelector(".photo-lightbox-youtube-cta");
-    if (poster) {
-      poster.removeAttribute("src");
-      poster.alt = "";
-      poster.onerror = null;
-      delete poster.dataset.ytFallback;
-    }
-    if (wrap) {
-      wrap.removeAttribute("href");
-      wrap.hidden = true;
-    }
-    if (cta) cta.textContent = galleryWatchOnYoutubeLabel();
-  }
-
-  function showGalleryLightboxYoutube(dialog, item) {
-    const wrap = dialog?.querySelector(".photo-lightbox-youtube");
-    const poster = wrap?.querySelector(".photo-lightbox-youtube-poster");
-    const cta = wrap?.querySelector(".photo-lightbox-youtube-cta");
-    const id = galleryYoutubeId(item);
-    if (!wrap || !poster || !id) return;
-    const title = item.alt || item.title || "YouTube";
-    const watchLabel = galleryWatchOnYoutubeLabel();
-    wrap.href = `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
-    wrap.setAttribute("aria-label", `${watchLabel}: ${title}`);
-    if (cta) cta.textContent = watchLabel;
-    poster.alt = title;
-    poster.onerror = () => {
-      if (poster.dataset.ytFallback === "1") return;
-      poster.dataset.ytFallback = "1";
-      poster.src = youtubePosterSrc(id, "hqdefault");
-    };
-    delete poster.dataset.ytFallback;
-    poster.src = item.poster || item.thumb || youtubePosterSrc(id);
-    wrap.hidden = false;
-  }
-
-  function ensurePhotoLightbox() {
-    let dialog = document.getElementById("photo-gallery-lightbox");
-    if (dialog && !dialog.querySelector(".photo-lightbox-youtube-poster")) {
-      dialog.remove();
-      dialog = null;
-    }
-    if (dialog) return dialog;
-    dialog = document.createElement("dialog");
-    dialog.id = "photo-gallery-lightbox";
-    dialog.className = "photo-lightbox";
-    dialog.setAttribute("aria-label", t("gallery.lightboxLabel") || "Parade media");
-    dialog.innerHTML = `
-      <button type="button" class="photo-lightbox-close" aria-label="${escapeHtml(t("gallery.close") || "Close")}">&times;</button>
-      <button type="button" class="photo-lightbox-nav photo-lightbox-prev" aria-label="${escapeHtml(t("gallery.prevItem") || t("gallery.prevPhoto") || "Previous")}">${historyCarouselChevron("prev")}</button>
-      <div class="photo-lightbox-stage">
-        <img class="photo-lightbox-image" alt="" hidden />
-        <video class="photo-lightbox-video" controls playsinline preload="metadata" hidden></video>
-        <a class="photo-lightbox-youtube" hidden href="#" target="_blank" rel="noopener noreferrer">
-          <img class="photo-lightbox-youtube-poster" alt="" />
-          <span class="photo-lightbox-youtube-cta">${escapeHtml(galleryWatchOnYoutubeLabel())}</span>
-        </a>
-      </div>
-      <button type="button" class="photo-lightbox-nav photo-lightbox-next" aria-label="${escapeHtml(t("gallery.nextItem") || t("gallery.nextPhoto") || "Next")}">${historyCarouselChevron("next")}</button>
-      <p class="photo-lightbox-count" data-lightbox-count hidden></p>`;
-    document.body.appendChild(dialog);
-    return dialog;
-  }
-
-  function initPhotoGalleryLightbox(items, root) {
-    if (!items.length || !root) return;
-    const dialog = ensurePhotoLightbox();
-    dialog.__galleryItems = items;
-    const img = dialog.querySelector(".photo-lightbox-image");
-    const video = dialog.querySelector(".photo-lightbox-video");
-    const countEl = dialog.querySelector("[data-lightbox-count]");
-    const prevBtn = dialog.querySelector(".photo-lightbox-prev");
-    const nextBtn = dialog.querySelector(".photo-lightbox-next");
-
-    if (!dialog.__galleryShow) {
-      dialog.__galleryIndex = 0;
-      dialog.__galleryShow = function show(i) {
-        const photos = dialog.__galleryItems || [];
-        if (!photos.length) return;
-        dialog.__galleryIndex = (i + photos.length) % photos.length;
-        const item = photos[dialog.__galleryIndex];
-        if (!item) return;
-        const copy = t("gallery") || {};
-        const ytId = galleryYoutubeId(item);
-        dialog.setAttribute(
-          "aria-label",
-          isGalleryVideo(item) ? copy.lightboxVideoLabel || copy.lightboxLabel || "Parade video" : copy.lightboxLabel || "Parade photo"
-        );
-        if (img) {
-          img.hidden = true;
-          img.removeAttribute("src");
-          img.alt = "";
-        }
-        pauseGalleryLightboxVideo(dialog);
-        if (ytId) {
-          if (video) video.hidden = true;
-          showGalleryLightboxYoutube(dialog, item);
-        } else if (isGalleryVideo(item)) {
-          if (video) {
-            video.hidden = false;
-            video.poster = item.poster || "";
-            video.src = item.src;
-            video.muted = true;
-            video.playsInline = true;
-            video.controls = true;
-            const playPromise = video.play();
-            if (playPromise && typeof playPromise.catch === "function") {
-              playPromise.catch(() => {});
-            }
-          }
-        } else {
-          if (video) video.hidden = true;
-          if (img) {
-            img.hidden = false;
-            img.src = item.src;
-            img.alt = item.alt || "";
-          }
-        }
-        if (countEl) {
-          countEl.hidden = photos.length < 2;
-          countEl.textContent = `${dialog.__galleryIndex + 1} / ${photos.length}`;
-        }
-        const multi = photos.length > 1;
-        if (prevBtn) prevBtn.hidden = !multi;
-        if (nextBtn) nextBtn.hidden = !multi;
-        if (!dialog.open) dialog.showModal();
-      };
-
-      dialog.dataset.lightboxBound = "1";
-      dialog.querySelector(".photo-lightbox-close")?.addEventListener("click", () => dialog.close());
-      prevBtn?.addEventListener("click", (e) => {
-        e.stopPropagation();
-        dialog.__galleryShow(dialog.__galleryIndex - 1);
-      });
-      nextBtn?.addEventListener("click", (e) => {
-        e.stopPropagation();
-        dialog.__galleryShow(dialog.__galleryIndex + 1);
-      });
-      dialog.addEventListener("click", (event) => {
-        if (event.target === dialog) dialog.close();
-      });
-      dialog.addEventListener("keydown", (event) => {
-        if (!dialog.open) return;
-        if (event.key === "ArrowLeft") {
-          event.preventDefault();
-          dialog.__galleryShow(dialog.__galleryIndex - 1);
-        } else if (event.key === "ArrowRight") {
-          event.preventDefault();
-          dialog.__galleryShow(dialog.__galleryIndex + 1);
-        }
-      });
-      dialog.addEventListener("close", () => {
-        pauseGalleryLightboxVideo(dialog);
-        if (img) {
-          img.hidden = true;
-          img.removeAttribute("src");
-          img.alt = "";
-        }
-      });
-    }
-
-    root.querySelectorAll("[data-gallery-index]").forEach((btn) => {
-      if (btn.dataset.lightboxBound === "1") return;
-      btn.dataset.lightboxBound = "1";
-      btn.addEventListener("click", () => {
-        const idx = Number(btn.getAttribute("data-gallery-index"));
-        if (!Number.isNaN(idx)) dialog.__galleryShow(idx);
-      });
-    });
   }
 
   /** Pause hero videos and carousel timer when the hero leaves the viewport (fully above or below). */

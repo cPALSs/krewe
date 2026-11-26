@@ -99,16 +99,8 @@
     "heroAlt": "Little Saigon Krewe diễn hành Golden Harvest với banner VACOS và cờ di sản trên Capitol Mall",
     "sponsorName": "Duc Huong Sandwiches",
     "listLabel": "Ảnh và video diễn hành",
-    "lightboxLabel": "Ảnh diễn hành",
-    "lightboxVideoLabel": "Video diễn hành",
-    "close": "Đóng",
-    "prevPhoto": "Ảnh trước",
-    "nextPhoto": "Ảnh sau",
-    "prevItem": "Mục trước",
-    "nextItem": "Mục sau",
     "openPhoto": "Mở ảnh {n}",
     "openVideo": "Mở video diễn hành",
-    "watchOnYoutube": "Xem trên YouTube",
     "orgsTitle": "Nhóm đã diễn hành"
   },
   "mediaHub": {
@@ -140,12 +132,6 @@
       },
       "heroAlt": "Banner trường Việt ngữ và dải pageant trong diễn hành Elk Grove Lunar New Year",
       "listLabel": "Ảnh diễn hành",
-      "lightboxLabel": "Ảnh diễn hành",
-      "close": "Đóng",
-      "prevPhoto": "Ảnh trước",
-      "nextPhoto": "Ảnh sau",
-      "prevItem": "Trước",
-      "nextItem": "Sau",
       "openPhoto": "Mở ảnh {n}"
     }
   },
